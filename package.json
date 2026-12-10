@@ -30,7 +30,7 @@
     "types:supabase": "npx supabase@2.62.10 gen types typescript --local --schema public --workdir .supabase-local"
   },
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   },
   "dependencies": {
     "@google/genai": "^1.44.0",
