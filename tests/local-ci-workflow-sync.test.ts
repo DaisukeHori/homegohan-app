@@ -1335,7 +1335,7 @@ describe("検査ロジック自体 (ワークフローやスクリプトを変�
       [".github/workflows/ci.yml", "      - run: npm ci", "      - uses: some/test-action@v1\n      - run: npm ci"],
       [".github/workflows/ci.yml", "    runs-on: ubuntu-latest", "    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        node: [20, 22]"],
       [".github/workflows/ci.yml", "runs-on: ubuntu-latest", "runs-on: macos-latest"],
-      [".github/workflows/ci.yml", "node-version: '22'", "node-version: '20'"],
+      [".github/workflows/ci.yml", `node-version: '${NVMRC_MAJOR}'`, "node-version: '20'"],
       // jest の引数を変える (足す / 減らす)
       [".github/workflows/mobile-test.yml", "npm test -- --ci --coverage", "npm test -- --ci --coverage --maxWorkers=2"],
       [".github/workflows/mobile-test.yml", "npm test -- --ci --coverage", "npm test -- --ci"],

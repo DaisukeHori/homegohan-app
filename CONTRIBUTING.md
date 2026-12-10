@@ -85,7 +85,7 @@ bash scripts/local-ci.sh --keep                   # 作業用の worktree を残
 
 **前提**
 
-- Node は `.nvmrc` の major (22)。違う版だと赤で止まり、入れ方を表示します (`nvm install 22 && nvm use 22` など)。
+- Node は `.nvmrc` の major (26)。違う版だと赤で止まり、入れ方を表示します (`nvm install 26 && nvm use 26` など)。
 - `integration` / `e2e` は Docker が要ります。ローカル Supabase は段ごとに `scripts/supabase-local.sh` で起動・停止します。
 - `integration` / `e2e` の前に、ポート 3000 (`e2e` は 3001・3002 も) とローカル Supabase のポート (54320〜54329) が空いているかを確かめます (他のプロセスやコンテナは止めません)。ポートは枠 0 の値で、枠 1 以上では下の「同時に複数回す (枠)」のとおりずれます。枠を取ったときにそのポートを `local-ci.sh` 以外 (開発用の `npm run dev`・手で起動したローカル Supabase・macOS の常駐など) が使っていれば、その枠を外して次の候補の枠を使います。候補の枠のどれもポートを使われていて、ほかの `local-ci.sh` が持っている枠も無い (待っても空く見込みが無い) ときは、待たずに表に `slot:ports` の行 (使用中のポート) を出して赤 (終了コード 1) で止まります。使っているものを止めるか、`LOCAL_CI_SLOTS` に別の枠を足して回し直してください。
 

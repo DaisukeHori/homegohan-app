@@ -259,8 +259,12 @@ describe('GET /api/account/export', () => {
     const db = setUpDb(userId);
 
     const res = await GET();
+    // 最初の塊 (ヘッダーと 1 つ目の表) ができて、生成器が最初の yield で止まっている間に切断する。
+    // 塊を 1 つ読んでから切断すると、Node 26 の ReadableStream の read() の近道 (nodejs/node#61807) が
+    // その場で次の塊の pull を始めるので、切断は進行中の pull の後 (生成器の次の yield) でしか効かない。
+    // 1 ページで終わる表は途中で yield しないため、そのときは残りの表を読み切る。
+    // 読んでから切断したときに止まるかどうかは Node の版ごとの microtask の順番で変わるので、ここでは確かめない。
     const reader = res.body!.getReader();
-    await reader.read();
     await reader.cancel();
 
     expect(db.queries.length).toBeLessThan(ACCOUNT_EXPORT_TABLES.length);
