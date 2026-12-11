@@ -1,6 +1,11 @@
+// @vitest-environment node
 /**
  * Wave 2 / F17: API セキュリティ修正の contract テスト
  * Issues: #163 #165 #166 #168 #169 #186 #187 #1219
+ *
+ * route は本番と同じ Node の環境で動かす。jsdom の環境は globalThis.File / Blob を jsdom のものに置き換える。
+ * Node 26 の fetch (undici 8) の Request.formData() は、読み取った値が undici の File であることを確かめるので、
+ * jsdom の環境では例外になり、/api/upload が 500 を返す (本番の Node では起きない)。
  */
 
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';

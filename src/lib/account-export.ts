@@ -86,9 +86,19 @@ export class ExportScopeViolationError extends Error {
   }
 }
 
+/** 中止の印 (signal) が立ったので、表の問い合わせを始める前に生成を止めた */
+export class ExportAbortedError extends Error {
+  constructor() {
+    super('Account export aborted: the consumer stopped reading (client disconnected)');
+    this.name = 'ExportAbortedError';
+  }
+}
+
 export interface GenerateAccountExportOptions {
   tables?: readonly ExportTableSpec[];
   limits?: Partial<ExportLimits>;
+  /** 立つと、次の表・次のページの問い合わせの前で ExportAbortedError を投げて止まる (切断後に DB を読み続けない) */
+  signal?: AbortSignal;
   /** テスト用に差し替える */
   now?: () => Date;
   nowMs?: () => number;
@@ -214,10 +224,15 @@ export async function* generateAccountExport(
   );
 
   // 全体の上限 (サイズ / 時間) に達したら、以降のテーブルは取得せず skipped に記録する
+  const throwIfAborted = () => {
+    if (options.signal?.aborted) throw new ExportAbortedError();
+  };
+
   let stopReason: 'size_limit' | 'time_limit' | null = null;
   let wroteTable = false;
 
   for (const spec of tables) {
+    throwIfAborted();
     if (!stopReason && nowMs() - startedAt > limits.maxDurationMs) stopReason = 'time_limit';
     if (!stopReason && usedBytes() + limits.reservedBytes >= limits.maxTotalBytes) stopReason = 'size_limit';
     if (stopReason) {
@@ -234,6 +249,7 @@ export async function* generateAccountExport(
     let cut: ExportLimitReason | null = null;
 
     while (!cut) {
+      throwIfAborted();
       // 2 ページ目以降だけ時間を見る (1 ページ目は上の判定済み)
       if (offset > 0 && nowMs() - startedAt > limits.maxDurationMs) {
         cut = 'time_limit';

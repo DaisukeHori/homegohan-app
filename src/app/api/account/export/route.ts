@@ -53,7 +53,9 @@ export async function GET() {
   }
 
   const startedAt = Date.now();
-  const iterator = generateAccountExport(supabase, user.id);
+  // クライアントが切断して stream が cancel されたら、生成器が次の表・次のページを DB から読まないよう止める
+  const abort = new AbortController();
+  const iterator = generateAccountExport(supabase, user.id, { signal: abort.signal });
 
   // 最初のテーブルを読むところまでを先に実行し、失敗したらストリームを始める前に 500 を返す
   let first: IteratorResult<string, ExportSummary>;
@@ -94,12 +96,15 @@ export async function GET() {
         bytes += chunk.byteLength;
         controller.enqueue(chunk);
       } catch (error) {
+        // 切断による中止は失敗ではない (stream はすでに cancel 済みで、受け取る側もいない)
+        if (abort.signal.aborted) return;
         // 200 を返し始めた後なので、途中で打ち切って受け取り側を失敗させる (欠けた JSON を完成品に見せない)
         logger.error('Account export failed while streaming', error, { bytes });
         controller.error(error);
       }
     },
     async cancel() {
+      abort.abort();
       logger.warn('Account export cancelled by the client', { bytes });
       await iterator.return(undefined as unknown as ExportSummary);
     },

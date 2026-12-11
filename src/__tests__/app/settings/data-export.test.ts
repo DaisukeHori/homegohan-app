@@ -97,6 +97,20 @@ async function click(button: HTMLButtonElement) {
 
 const flush = () => act(async () => {});
 
+// 保存に渡した Blob の中身を文字列で読む。
+// Node 26 の fetch (undici 8) の Response.blob() は globalThis.Blob で Blob を作るので、jsdom の環境では
+// text() を持たない jsdom の Blob が返る (Node 22 の undici 6 は node:buffer の Blob を返す)。
+// text() が無いときは jsdom の FileReader で読む。
+async function readBlobText(blob: Blob): Promise<string> {
+  if (typeof blob.text === 'function') return blob.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+}
+
 beforeEach(async () => {
   vi.clearAllMocks();
   downloads.length = 0;
@@ -153,7 +167,7 @@ describe('設定画面: データをエクスポート (JSON) #1131', () => {
     expect(downloads[0].href).toBe('blob:mock-url');
     const blob = createObjectURL.mock.calls[0][0];
     expect(blob.type).toBe('application/json');
-    expect(await blob.text()).toBe(exportJson);
+    expect(await readBlobText(blob)).toBe(exportJson);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
     expect(alertMock).not.toHaveBeenCalled();
   });
