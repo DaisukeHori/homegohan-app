@@ -12,7 +12,7 @@ npm run check:env -- --file=.env.production.local  # 別の環境の値を書い
 npm run check:env -- --strict                      # 任意の変数の「値の形式の誤り」「組の片方だけの設定」も失敗にする
 ```
 
-コマンドは `src/lib/env.ts`（TypeScript）を Node.js の型の除去で直接読み込むため、Node.js 22.18 以上が要ります（このリポジトリの `engines` は `22.x`）。古い Node.js では、その旨を案内して終了コード 2 で止まります。
+コマンドは `src/lib/env.ts`（TypeScript）を Node.js の型の除去で直接読み込むため、Node.js 26 以上が要ります（このリポジトリの `engines` は `26.x`）。古い Node.js では、その旨を案内して終了コード 2 で止まります。
 
 変数は 2 種類に分かれています。一覧とその説明は `src/lib/env.ts` にあります（コマンドもコードも、同じ一覧を使います）。
 
