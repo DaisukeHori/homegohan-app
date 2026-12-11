@@ -108,8 +108,8 @@
 | `apps/mobile/jest.config.js` | preset `jest-expo`。`transformIgnorePatterns` を自前の一覧で上書き。`moduleNameMapper` で `react` を `apps/mobile/node_modules`、`react-native` と `react-test-renderer` をルートの `node_modules` に固定。`@homegohan/shared` と `react-native-webview` (stub) の別名 |
 | `apps/mobile/jest.setup.js` | `@testing-library/jest-native/extend-expect`・RNTL の `configure`・AsyncStorage の mock・`Alert.alert` の spy |
 | `apps/mobile/tsconfig.json` | `expo/tsconfig.base` を継承。`paths.react` を入れ子の `@types/react` に固定 (#1199) |
-| ルート `package.json` | `overrides: { "react-native": { "@types/react": "~19.0.10" } }`・`engines.node "22.x"`・`.nvmrc` は `22` |
-| `.github/workflows/mobile-test.yml` | `npm ci` → `apps/mobile` で `npm test -- --ci --coverage` → ルートで `npm run test -- --run packages/core`。Node は `'22'` |
+| ルート `package.json` | `overrides: { "react-native": { "@types/react": "~19.0.10" } }`・`engines.node "26.x"`・`.nvmrc` は `26` |
+| `.github/workflows/mobile-test.yml` | `npm ci` → `apps/mobile` で `npm test -- --ci --coverage` → ルートで `npm run test -- --run packages/core`。Node は `'26'` |
 | `.github/workflows/security.yml` | `npm audit --omit=dev --audit-level=critical` (critical で止める。high は Summary に数だけ)。`npm-audit-summary.mjs` が表にする |
 | `.github/dependabot.yml` | `expo*` / `jest-expo` / `react-native*` / `@react-native*` はパッチ更新だけ許す。`react` / `react-dom` / `react-test-renderer` は無視。コメントに「いまは 19.0.0」 |
 
@@ -445,7 +445,7 @@ grep の語はパッケージ名。母集合は `apps/mobile` (`__tests__` と `
 
 | 項目 | 要件 | 本冊 |
 |---|---|---|
-| Node | SDK 58 / react-native 0.88 / metro 0.87: `^22.13.0 \|\| ^24.3.0 \|\| ^26.0.0` (奇数版は不可) | `.nvmrc` `22`・`engines.node "22.x"` は変えない。CI の `actions/setup-node` の `'22'` は 22 系の最新 (22.13 以上)。offload の行き先 (k270) は v22.23.3 (実測)。実装者は段 A で `node -v` を記録し、22.13.0 未満なら止める (§12 の E-1) |
+| Node | SDK 58 / react-native 0.88 / metro 0.87: `^22.13.0 \|\| ^24.3.0 \|\| ^26.0.0` (奇数版は不可) | `.nvmrc` `26`・`engines.node "26.x"` は変えない。CI の `actions/setup-node` の `'26'` は 22 系の最新 (22.13 以上)。offload の行き先 (k270) は v22.23.3 (実測)。実装者は段 A で `node -v` を記録し、22.13.0 未満なら止める (§12 の E-1) |
 | Xcode | SDK 55 以降は Xcode 26 が最低。SDK 56 以降 26.4。EAS Build のクラウドが用意する | オーナーの手元には不要 (EAS でビルド)。ローカルビルドはしない |
 | eas-cli | `eas.json` の `cli.version` を `">= 25.0.0"` に上げる (25.0.0 は SDK 58 公開と同日 2026-10-15 の版) | オーナーは `npm i -g eas-cli@latest` (§16) |
 | TypeScript | 5.9.3 (ルートと同じ) | SDK 56 の案内 (テンプレートは 6.0.3) は採らない。`bundledNativeModules.json` に `typescript` は無いが、SDK 58 の `expo install --check` は Expo の API の `relatedPackages` (`typescript ~6.0.3`) とも突き合わせて 5.9.3 をずれとして報告するので、`apps/mobile/package.json` の `expo.install.exclude` で `typescript` だけを外す (§6.1) |

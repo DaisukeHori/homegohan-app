@@ -3486,7 +3486,7 @@ jobs:
 
 ```
 docs/development/setup.md (新規)
-- Node.js 22.x / pnpm 9.x
+- Node.js 26.x / pnpm 9.x
 - Supabase CLI 1.x
 - Stripe CLI (test mode webhook 受信)
 - Doppler CLI (シークレット同期)

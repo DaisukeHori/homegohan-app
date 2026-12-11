@@ -13,7 +13,7 @@
  *     別の環境の値を書いたファイルを確かめるときに使う
  *
  * src/lib/env.ts は TypeScript なので、Node.js の型の除去 (type stripping) で直接読み込む。
- * Node.js 22.18 以上では既定で有効。それより古いと読み込めないので、その旨を案内して終了する。
+ * Node.js 26 以上では既定で有効。それより古いと読み込めないので、その旨を案内して終了する。
  */
 
 import fs from 'node:fs';
@@ -117,8 +117,7 @@ export async function loadEnvModule() {
   } catch (error) {
     throw new Error(
       `src/lib/env.ts を読み込めませんでした (${error?.message ?? error})。` +
-        `TypeScript を直接読むため Node.js 22.18 以上が必要です (現在: ${process.version})。` +
-        '22.6 〜 22.17 では node --experimental-strip-types を付けて実行してください。',
+        `TypeScript を直接読むため Node.js 26 以上が必要です (現在: ${process.version})。`
     );
   }
 }
