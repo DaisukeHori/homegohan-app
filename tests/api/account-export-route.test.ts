@@ -44,6 +44,8 @@ import { GET } from '@/app/api/account/export/route';
 import { checkRateLimit } from '@/lib/rate-limit';
 
 let userCounter = 0;
+/** 切断後に生成器が問い合わせを足さないことを確かめるために回すマクロタスクの回数 */
+const SETTLE_TICKS = 20;
 const newUserId = () => `00000000-0000-4000-8000-${String(++userCounter).padStart(12, '0')}`;
 const OTHER = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
@@ -259,14 +261,20 @@ describe('GET /api/account/export', () => {
     const db = setUpDb(userId);
 
     const res = await GET();
-    // 最初の塊 (ヘッダーと 1 つ目の表) ができて、生成器が最初の yield で止まっている間に切断する。
-    // 塊を 1 つ読んでから切断すると、Node 26 の ReadableStream の read() の近道 (nodejs/node#61807) が
-    // その場で次の塊の pull を始めるので、切断は進行中の pull の後 (生成器の次の yield) でしか効かない。
-    // 1 ページで終わる表は途中で yield しないため、そのときは残りの表を読み切る。
-    // 読んでから切断したときに止まるかどうかは Node の版ごとの microtask の順番で変わるので、ここでは確かめない。
+    // 塊を 1 つ読んでから切断する (Node 26 の ReadableStream は read() の近道 (nodejs/node#61807) で、
+    // この時点で生成器が次の塊の途中まで進んでいることがある)。
+    // 切断したあとは、生成器が次の表・次のページを DB に問い合わせてはならない。
     const reader = res.body!.getReader();
+    await reader.read();
     await reader.cancel();
+    const queriesAtCancel = db.queries.length;
 
+    // 取りこぼしを待つため、マクロタスクを何周か回してから数え直す
+    for (let tick = 0; tick < SETTLE_TICKS; tick += 1) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+
+    expect(db.queries.length).toBe(queriesAtCancel);
     expect(db.queries.length).toBeLessThan(ACCOUNT_EXPORT_TABLES.length);
     expect(mocks.logger.warn).toHaveBeenCalledWith('Account export cancelled by the client', expect.anything());
   });
